@@ -39,6 +39,10 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      allowedHosts: ['soft-life.ai.studio', '.ai.studio', 'localhost'],
+    },
+    preview: {
+      allowedHosts: ['soft-life.ai.studio', '.ai.studio', 'localhost'],
     },
   };
 });
