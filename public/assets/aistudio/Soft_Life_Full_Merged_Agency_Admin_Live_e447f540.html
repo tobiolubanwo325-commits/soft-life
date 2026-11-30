@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soft Life</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+.top{padding:18px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#f5c518}
+.logo span{color:#fff}
+.badge{background:#f5c518;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.card{background:#1c1c1c;margin:14px 16px;padding:18px;border-radius:18px;border:1px solid #2a2a2a}
+.card h3{color:#aaa;font-size:13px;font-weight:400}
+.balance{font-size:34px;font-weight:900;margin-top:6px}
+.balance small{font-size:15px;color:#f5c518}
+.coins{display:flex;gap:12px;margin:14px 16px}
+.coin{flex:1;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:16px;padding:14px;text-align:center}
+.coin b{font-size:20px;display:block;margin-top:4px}
+.gold{color:#f5c518}.dia{color:#4cc9ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.btn{background:#f5c518;color:#000;border:none;padding:15px;border-radius:14px;font-weight:800;font-size:15px;width:100%;cursor:pointer}
+.btn2{background:#222;color:#fff;border:1px solid #333;padding:15px;border-radius:14px;font-weight:700;font-size:15px;width:100%;cursor:pointer}
+.btn3{background:#222;color:#f5c518;border:1px solid #f5c518;padding:12px;border-radius:12px;font-weight:800;width:100%;cursor:pointer}
+input,select{width:100%;background:#222;border:1px solid #333;color:#fff;padding:14px;border-radius:12px;margin-top:10px;font-size:15px;outline:none}
+label{font-size:13px;color:#aaa;margin-top:14px;display:block}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.opt{background:#222;border:1px solid #333;border-radius:14px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.opt.active{border-color:#f5c518;background:#2a2400}
+.opt small{color:#aaa;display:block;font-size:12px}
+.page{display:none;padding-bottom:20px}
+.page.active{display:block}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#141414;border-top:1px solid #222;display:flex;padding:10px 0}
+.nav button{flex:1;background:none;border:none;color:#888;font-size:12px;cursor:pointer}
+.nav button.active{color:#f5c518;font-weight:800}
+.nav b{display:block;font-size:18px}
+.success{text-align:center;padding:30px 16px}
+.success .big{font-size:60px}
+.pill{background:#332a00;color:#f5c518;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;display:inline-block}
+.center{text-align:center}
+.muted{color:#aaa;font-size:13px;line-height:1.5}
+
+.official-tick{background:#123d75;color:#8dc5ff;border-radius:20px;padding:5px 10px;font-weight:800}
+/* LIVE FEATURES */
+.live-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px;margin-top:12px}
+.live-purple{background:linear-gradient(135deg,#7b2cff,#b14cff);color:#fff;border:0}
+.room-list{padding:0 16px}
+.room-item{background:#1c1c1c;border:1px solid #333;border-radius:16px;padding:14px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.room-cover{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#f5c518,#8c5b00);font-size:25px;flex-shrink:0}
+.room-info{flex:1;min-width:0}.room-info b{display:block}.room-info small{color:#aaa}
+.join-btn{border:0;border-radius:20px;padding:10px 15px;background:#f5c518;color:#000;font-weight:800}
+.people-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;padding:18px 10px}
+.person{text-align:center;cursor:pointer;min-width:0}.avatar{width:62px;height:62px;border-radius:50%;margin:auto auto 7px;display:grid;place-items:center;font-size:27px;border:3px solid #f5c518;background:linear-gradient(135deg,#444,#222)}
+.person small{display:block;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-toolbar{display:flex;justify-content:center;gap:18px;padding:15px}
+.round-control{width:58px;height:58px;border-radius:50%;border:1px solid #555;background:#292929;color:white;font-size:23px}
+.round-control.on{background:#f5c518;color:#000;border-color:#f5c518}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}.profile-pop{width:100%;max-width:330px;background:#202020;border:1px solid #444;border-radius:20px;padding:24px;text-align:center}
+.profile-photo{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(135deg,#8b5cf6,#d946ef);font-size:42px}
+.video-page{background:#100b20;min-height:100vh;color:white;padding-bottom:24px}
+.video-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#1a1030;position:relative;z-index:2}
+.video-top button{border:1px solid #7045a8;background:#2c1b48;color:white;border-radius:12px;padding:9px 13px;font-weight:700}
+.video-stage{margin:12px 14px 0;height:58vh;min-height:330px;max-height:620px;background:linear-gradient(135deg,#281447,#090612);border-radius:22px;overflow:hidden;position:relative;display:grid;place-items:center}
+.video-stage video{width:100%;height:100%;object-fit:cover;background:#090612}
+.video-placeholder{text-align:center;color:#d9c8ff;padding:20px}
+.video-meta{display:flex;justify-content:space-between;padding:12px 18px;color:#e8dcff}
+.video-actions{display:flex;gap:10px;padding:0 14px}.video-actions button{flex:1;border:0;border-radius:14px;padding:13px;font-weight:800;background:#7135c8;color:white}
+.video-chat{margin:12px 14px;background:#1a1030;border:1px solid #38245a;border-radius:16px;padding:12px}
+.chat-log{height:90px;overflow:auto;color:#e9ddff;font-size:13px;line-height:1.6;margin-bottom:8px}
+.chat-row{display:flex;gap:8px}.chat-row input{margin:0;min-width:0}.chat-row button{border:0;border-radius:10px;padding:0 14px;background:#8b4de0;color:white;font-weight:800}
+.video-minimized{display:none;margin:12px 14px;padding:14px;background:#24143c;border-radius:14px;color:#e8dcff}
+
+</style>
+</head>
+<body>
+
+<!-- REGISTER -->
+<div id="page-register" class="page active">
+  <div class="top"><div class="logo">SOFT <span>LIFE</span></div><span class="badge">DEMO</span></div>
+  <div style="padding:10px 16px"><h1 style="font-size:28px">Welcome to<br>Soft Life ✨</h1><p class="muted" style="margin-top:8px">Create your account to start earning, exchanging and topping up.</p></div>
+  <div class="card">
+    <label>Full Name</label><input id="regName" placeholder="e.g. Chinedu Obi">
+    <label>Phone Number</label><input id="regPhone" placeholder="e.g. 0803 123 4567">
+    <label>Password</label><input id="regPass" type="password" placeholder="Create password">
+    <label>Profile Type</label>
+    <select id="regRole" onchange="toggleRoleFields()">
+      <option value="normal">Normal User</option>
+      <option value="agency">Agency</option>
+      <option value="admin">Admin Official (DEMO)</option>
+    </select>
+    <div id="agencyRegFields" style="display:none">
+      <label>Agency Name</label><input id="regAgencyName" placeholder="Enter agency name">
+      <label>Agency Logo (emoji or short text)</label><input id="regAgencyLogo" placeholder="e.g. ⭐">
+    </div>
+    <div id="adminRegFields" style="display:none">
+      <p class="muted" style="margin-top:10px">Demo only: Admin Official registration is open for testing. A real app must approve official accounts server-side.</p>
+    </div>
+    <button class="btn" style="margin-top:18px" onclick="doRegister()">Register</button>
+    <p class="muted center" style="margin-top:12px">Already have account? <b style="color:#f5c518" onclick="showPage('home')">Login</b></p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page">
+  <div class="top"><div class="logo">SOFT <span>LIFE</span></div><span class="badge" id="homeName">Hi 👋</span></div>
+  <div class="card"><h3>Total Balance</h3><div class="balance">₦ <span id="bal">0</span> <small>NGN</small></div><p class="muted" style="margin-top:6px" id="homePhone"></p></div>
+  <div class="coins">
+    <div class="coin">🪙 GOLD COINS<b class="gold" id="gold">1,000</b><small class="muted">Gold</small></div>
+    <div class="coin">💎 DIAMOND<b class="dia" id="dia">50</b><small class="muted">Diamond</small></div>
+  </div>
+  <div class="live-grid">
+    <button class="btn" onclick="showPage('audio')">🎙️ Audio Room</button>
+    <button class="btn live-purple" onclick="openVideoLive()">📹 Video Live</button>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <button class="btn" onclick="showPage('exchange')">⇄ Exchange</button>
+    <button class="btn2" onclick="showPage('topup')">⚡ Top-Up</button>
+    <button class="btn2" onclick="showPage('profile')">👤 Profile</button>
+    <button class="btn2" onclick="showPage('recharge')">🏦 Official Recharge</button>
+  </div>
+  <div class="card"><b>🔥 Today's Offer</b><p class="muted" style="margin-top:6px">Top-up with OPay DEMO and get +20% bonus coins instantly.</p><button class="btn3" style="margin-top:12px" onclick="showPage('topup')">Top-Up Now</button></div>
+</div>
+
+<!-- EXCHANGE -->
+<div id="page-exchange" class="page">
+  <div class="top"><div class="logo">⇄ EXCHANGE</div><span class="badge">Rate: 100 Gold = 1 Diamond</span></div>
+  <div class="card">
+    <label>From</label>
+    <select id="fromCoin"><option value="gold">🪙 Gold Coins</option><option value="dia">💎 Diamond</option></select>
+    <label>Amount</label><input id="exAmount" type="number" value="100" oninput="calcEx()">
+    <div style="text-align:center;font-size:24px;margin:12px 0">↓</div>
+    <label>To</label>
+    <select id="toCoin"><option value="dia">💎 Diamond</option><option value="gold">🪙 Gold Coins</option></select>
+    <div class="card" style="margin:12px 0;text-align:center"><small class="muted">You will receive</small><div style="font-size:26px;font-weight:900;color:#f5c518" id="exResult">1 Diamond</div></div>
+    <button class="btn" onclick="doExchange()">Confirm Exchange</button>
+    <p class="muted center" style="margin-top:10px">Your Gold: <span id="exGold">1000</span> | Diamond: <span id="exDia">50</span></p>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-profile" class="page">
+  <div class="top"><div class="logo">👤 PROFILE</div><span class="badge">Verified</span></div>
+  <div class="card center"><div style="font-size:50px">👤</div><h2 id="pName" style="margin-top:8px">User</h2><p class="muted" id="pPhone"></p><div style="margin-top:14px" class="balance">₦ <span id="pBal">0</span></div></div>
+  <div class="coins"><div class="coin">🪙<b class="gold" id="pGold">1000</b></div><div class="coin">💎<b class="dia" id="pDia">50</b></div></div>
+  <div id="normalOwnerPanel" class="card">
+    <b>Normal User Profile</b><p class="muted" style="margin-top:6px">Your public profile never displays your wallet or balance.</p>
+  </div>
+  <div id="agencyOwnerPanel" class="card" style="display:none">
+    <div class="center"><div id="agencyOwnerLogo" style="font-size:42px">⭐</div><h2 id="agencyOwnerName">My Agency</h2><span class="pill">AGENCY</span></div>
+    <div class="coins">
+      <div class="coin">🎤<b id="agencyHostCount">0</b><small class="muted">Hosts</small></div>
+      <div class="coin">💰<b id="agencyEarnings">₦0</b><small class="muted">Total Earnings</small></div>
+    </div>
+    <button class="btn" onclick="manageHosts()">Manage Hosts</button>
+    <button class="btn2" style="margin-top:10px" onclick="agencyCreateRoom()">＋ Create Audio Room</button>
+  </div>
+  <div id="adminOwnerPanel" class="card center" style="display:none">
+    <div style="font-size:42px">🛡️</div><h2>✓ Official Admin</h2>
+    <span class="pill" style="background:#102b55;color:#65b5ff">BLUE VERIFIED TICK · OFFICIAL</span>
+    <p class="muted" style="margin-top:8px">Admin Level <b id="adminOwnerLevel">1</b></p>
+    <button class="btn live-purple" style="margin-top:12px" onclick="showPage('admin-tools')">Open Admin Control Center</button>
+  </div>
+  <div style="padding:0 16px"><button class="btn" onclick="showPage('topup')">Top-Up Balance</button><button class="btn2" style="margin-top:10px" onclick="showPage('recharge')">Official Recharge</button><button class="btn2" style="margin-top:10px" onclick="alert('Logged out (DEMO)')">Log Out</button></div>
+</div>
+
+<!-- TOPUP -->
+<div id="page-topup" class="page">
+  <div class="top"><div class="logo">⚡ TOP-UP</div><span class="badge">Official</span></div>
+  <div class="card"><b>Choose Amount</b>
+    <div class="row" style="margin-top:12px"><button class="btn2 amt" onclick="setAmt(1000,this)">₦1,000</button><button class="btn2 amt" onclick="setAmt(5000,this)">₦5,000</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn2 amt" onclick="setAmt(10000,this)">₦10,000</button><button class="btn2 amt" onclick="setAmt(20000,this)">₦20,000</button></div>
+    <label>Or Enter Amount</label><input id="topAmt" type="number" value="5000">
+    <p class="muted" style="margin-top:10px">You will get: <b style="color:#f5c518" id="coinPreview">500 Gold Coins</b></p>
+  </div>
+  <div style="padding:0 16px"><button class="btn" onclick="showPage('recharge')">Continue to Official Recharge →</button></div>
+</div>
+
+<!-- RECHARGE -->
+<div id="page-recharge" class="page">
+  <div class="top"><div class="logo">🏦 OFFICIAL RECHARGE</div><span class="pill">DEMO</span></div>
+  <div class="card"><b>Select Country</b><select id="country"><option>Nigeria 🇳🇬</option><option>Ghana 🇬🇭</option><option>Kenya 🇰🇪</option></select>
+  <label style="margin-top:14px">Payment Method</label>
+  <div class="opt" onclick="selectPay('Bank',this)"><div><b>🏦 Nigeria Bank Transfer</b><small>All Nigerian Banks • DEMO</small></div><span>›</span></div>
+  <div class="opt active" onclick="selectPay('OPay',this)"><div><b style="color:#f5c518">💜 OPay</b><small>Fast • DEMO - No real money</small></div><span>›</span></div>
+  <button class="btn" style="margin-top:16px" onclick="goPay()">Continue with <span id="payName">OPay</span> →</button>
+  </div>
+</div>
+
+<!-- OPAY PAY -->
+<div id="page-opay" class="page">
+  <div class="top"><div class="logo">💜 Payment Via OPay</div><span class="pill">DEMO - No Real Money</span></div>
+  <div class="card center"><div style="font-size:44px">💜</div><h2 style="margin-top:8px">OPay</h2><p class="muted">Official Recharge • Nigeria</p><div style="font-size:32px;font-weight:900;margin:16px 0">₦ <span id="payAmt">5,000</span></div><p class="muted">Amount to pay<br>Coins: <b style="color:#f5c518" id="payCoins">500 Gold</b></p></div>
+  <div class="card"><div style="display:flex;justify-content:space-between"><span class="muted">Payment Method</span><b>OPay</b></div><div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Fee</span><b>₦0 (DEMO)</b></div><div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Total</span><b id="payTotal">₦5,000</b></div></div>
+  <div style="padding:0 16px"><button class="btn" onclick="confirmPay()">Confirm Payment</button><button class="btn2" style="margin-top:10px" onclick="showPage('recharge')">← Back</button></div>
+</div>
+
+<!-- SUCCESS -->
+<div id="page-success" class="page">
+  <div class="success"><div class="big">✅</div><h1 style="margin-top:10px">Payment Successful!</h1><p class="muted" style="margin-top:8px">Your coins have been credited.</p><div class="card center"><b style="font-size:26px;color:#f5c518" id="successCoins">+500 Gold</b><p class="muted">New Balance: ₦ <span id="successBal">0</span></p></div><button class="btn" onclick="showPage('home')">Back to Home</button></div>
+</div>
+
+
+<!-- AUDIO ROOM LIST -->
+<div id="page-audio" class="page">
+  <div class="top"><div class="logo">🎙️ AUDIO ROOMS</div><span class="badge">LIVE DEMO</span></div>
+  <div style="padding:8px 16px"><h2>Find your vibe</h2><p class="muted">Join a room and meet people by voice.</p></div>
+  <div class="room-list">
+    <div class="room-item"><div class="room-cover">🎵</div><div class="room-info"><b>Late Night Lounge</b><small>🎙️ 6 people · Music & chat</small></div><button class="join-btn" onclick="joinAudioRoom('Late Night Lounge')">Join</button></div>
+    <div class="room-item"><div class="room-cover">💬</div><div class="room-info"><b>New Friends Hub</b><small>🎙️ 12 people · Meet & talk</small></div><button class="join-btn" onclick="joinAudioRoom('New Friends Hub')">Join</button></div>
+    <div class="room-item"><div class="room-cover">🌍</div><div class="room-info"><b>Worldwide Vibes</b><small>🎙️ 9 people · Open discussion</small></div><button class="join-btn" onclick="joinAudioRoom('Worldwide Vibes')">Join</button></div>
+    <div class="room-item"><div class="room-cover">❤️</div><div class="room-info"><b>Love & Lifestyle</b><small>🎙️ 4 people · Good energy</small></div><button class="join-btn" onclick="joinAudioRoom('Love & Lifestyle')">Join</button></div>
+  </div>
+  <div style="padding:12px 16px"><button class="btn2" onclick="showPage('home')">← Back Home</button></div>
+</div>
+
+<!-- AUDIO ROOM INTERIOR -->
+<div id="page-audio-room" class="page">
+  <div class="top"><div class="logo">🎙️ <span id="audioRoomTitle">AUDIO ROOM</span></div><span class="badge">LIVE</span></div>
+  <div class="card center"><h2>Welcome to the room</h2><p class="muted" style="margin-top:6px">Tap a profile to view their public profile.</p></div>
+  <div class="people-grid">
+    <div class="person" onclick="showGuestProfile('Amara','👩🏽',18,'normal')"><div class="avatar">👩🏽</div><small>Amara</small></div>
+    <div class="person" onclick="showGuestProfile('Daniel','👨🏾',22,'normal')"><div class="avatar">👨🏾</div><small>Daniel</small></div>
+    <div class="person" onclick="showGuestProfile('Zara','👩🏻',15,'agency')"><div class="avatar">👩🏻</div><small>Zara · Agency</small></div>
+    <div class="person" onclick="showGuestProfile('Musa','👨🏻',12,'normal')"><div class="avatar">👨🏻</div><small>Musa</small></div>
+    <div class="person" onclick="showGuestProfile('Nina','👩🏿',9,'normal')"><div class="avatar">👩🏿</div><small>Nina</small></div>
+    <div class="person" onclick="showGuestProfile('Jay','🧑🏽',20,'admin')"><div class="avatar">🧑🏽</div><small>Jay · Official</small></div>
+    <div class="person" onclick="showGuestProfile('Tomi','👩🏾',11,'normal')"><div class="avatar">👩🏾</div><small>Tomi</small></div>
+    <div class="person" onclick="showGuestProfile(state.name,'🙂',1,state.role)"><div class="avatar">🙂</div><small>You</small></div>
+  </div>
+  <div class="card center"><span class="pill" id="micStatus">MIC ON</span><p class="muted" style="margin-top:8px">Your microphone and speaker controls are simulated in this demo.</p></div>
+  <div class="room-toolbar">
+    <button class="round-control on" id="micBtn" onclick="toggleMic()" title="Mute or unmute">🎙️</button>
+    <button class="round-control on" id="speakerBtn" onclick="toggleSpeaker()" title="Speaker on or off">🔊</button>
+    <button class="round-control" onclick="leaveAudioRoom()" title="Leave room">✕</button>
+  </div>
+</div>
+
+<!-- VIDEO LIVE -->
+<div id="page-video" class="page video-page">
+  <div class="video-top">
+    <button onclick="minimizeVideo()">— Minimize</button>
+    <b>💜 VIDEO LIVE</b>
+    <button onclick="exitVideoLive()">✕ Exit</button>
+  </div>
+  <div class="video-minimized" id="videoMinimized">Video live is minimized. <button onclick="restoreVideo()" style="margin-left:8px;background:#8b4de0;color:white;border:0;padding:7px 10px;border-radius:8px">Restore</button></div>
+  <div id="videoMain">
+    <div class="video-stage">
+      <video id="liveCamera" autoplay playsinline muted></video>
+      <div class="video-placeholder" id="cameraPlaceholder"><div style="font-size:54px">📹</div><b>Your live camera preview</b><p class="muted" style="margin-top:8px">Tap Start Camera to enable a clear camera preview.</p></div>
+    </div>
+    <div class="video-meta"><span>🔴 LIVE · <b id="viewerCount">128</b> viewers</span><span>💜 Soft Life Live</span></div>
+    <div class="people-grid" style="grid-template-columns:repeat(5,1fr);padding:10px 12px">
+      <div class="person" onclick="showGuestProfile('Amara','👩🏽',18,'normal')"><div class="avatar">👩🏽</div><small>Amara</small></div>
+      <div class="person" onclick="showGuestProfile('Zara Agency','👩🏻',15,'agency')"><div class="avatar">👩🏻</div><small>Agency</small></div>
+      <div class="person" onclick="showGuestProfile('Jay Official','🧑🏽',20,'admin')"><div class="avatar">🧑🏽</div><small>Admin</small></div>
+      <div class="person" onclick="showGuestProfile('Daniel','👨🏾',22,'normal')"><div class="avatar">👨🏾</div><small>Daniel</small></div>
+      <div class="person" onclick="showGuestProfile('Nina','👩🏿',9,'normal')"><div class="avatar">👩🏿</div><small>Nina</small></div>
+    </div>
+    <div class="video-actions">
+      <button onclick="startCamera()">📷 Start Camera</button>
+      <button onclick="sendDemoGift()">🎁 Gift</button>
+      <button onclick="toggleVideoSound()" id="videoSoundBtn">🔊 Sound On</button>
+    </div>
+    <div class="video-chat">
+      <b>Live Chat</b>
+      <div class="chat-log" id="chatLog"><div>💜 Amara: Welcome to the live!</div><div>✨ Daniel: Looking good!</div></div>
+      <div class="chat-row"><input id="chatInput" placeholder="Say something..." maxlength="160"><button onclick="sendLiveChat()">Send</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="guestModal" onclick="if(event.target===this)closeGuestProfile()">
+  <div class="profile-pop">
+    <div class="profile-photo" id="guestPhoto">👩🏽</div>
+    <h2 id="guestName">Guest</h2>
+    <div id="guestRoleBadge" style="margin-top:8px"></div>
+    <p class="muted" style="margin-top:6px">Level <b id="guestLevel" style="color:#f5c518">1</b></p>
+    <div id="guestAgencyDetails" style="display:none;margin-top:8px" class="muted">Agency profile</div>
+    <button class="btn" style="margin-top:18px" id="followBtn" onclick="toggleFollow()">＋ Follow</button>
+    <div id="adminActions" style="display:none;margin-top:12px">
+      <button class="btn2" onclick="adminMuteUser()">🎙️ Mute / Unmute</button>
+      <button class="btn2" style="margin-top:8px" onclick="adminRemoveUser()">Remove from Room</button>
+      <button class="btn2" style="margin-top:8px" onclick="adminViewReports()">View Reports</button>
+      <button class="btn2" style="margin-top:8px" onclick="adminCloseRoom()">Close Room</button>
+    </div>
+    <button class="btn2" style="margin-top:10px" onclick="closeGuestProfile()">Close</button>
+  </div>
+</div>
+
+
+<div id="page-admin-tools" class="page">
+  <div class="top"><div class="logo">🛡️ ADMIN CONTROL</div><span class="badge" style="background:#1684ff;color:white">OFFICIAL</span></div>
+  <div class="card"><h2>Room & Safety Controls</h2><p class="muted" style="margin-top:8px">Demo controls for moderation and reports.</p>
+    <button class="btn live-purple" style="margin-top:14px" onclick="adminMuteUser()">🎙️ Mute / Unmute User</button>
+    <button class="btn2" style="margin-top:10px" onclick="adminRemoveUser()">Remove Person From Room</button>
+    <button class="btn2" style="margin-top:10px" onclick="adminCloseRoom()">Close Room</button>
+    <button class="btn2" style="margin-top:10px" onclick="adminViewReports()">See Reports</button>
+  </div>
+  <div style="padding:0 16px"><button class="btn2" onclick="showPage('profile')">← Back to Profile</button></div>
+</div>
+<div id="page-agency-hosts" class="page">
+  <div class="top"><div class="logo">⭐ MANAGE HOSTS</div><span class="badge">AGENCY</span></div>
+  <div class="card"><h2>My Hosts</h2><p class="muted" style="margin-top:6px">Demo host management list.</p>
+    <div class="room-item"><div class="avatar">👩🏽</div><div class="room-info"><b>Amara</b><small>Active host · Level 18</small></div><button class="join-btn" onclick="alert('Host details opened (DEMO)')">View</button></div>
+    <div class="room-item"><div class="avatar">👨🏾</div><div class="room-info"><b>Daniel</b><small>Active host · Level 22</small></div><button class="join-btn" onclick="alert('Host details opened (DEMO)')">View</button></div>
+    <button class="btn" onclick="alert('Host invitation created (DEMO)')">＋ Invite Host</button>
+  </div>
+  <div style="padding:0 16px"><button class="btn2" onclick="showPage('profile')">← Back to Profile</button></div>
+</div>
+
+<div class="nav" id="nav" style="display:none">
+  <button class="active" onclick="showPage('home',this)"> <b>🏠</b>Home</button>
+  <button onclick="showPage('exchange',this)"><b>⇄</b>Exchange</button>
+  <button onclick="showPage('topup',this)"><b>⚡</b>Top-Up</button>
+  <button onclick="showPage('profile',this)"><b>👤</b>Profile</button>
+</div>
+
+<script>
+let state={name:"User",phone:"",bal:0,gold:1000,dia:50,amt:5000,pay:"OPay",role:"normal",agencyName:"",agencyLogo:"⭐",adminLevel:1};
+let guestRole="normal", moderationMuted=false;
+function fmt(n){return n.toLocaleString()}
+function showPage(id,btn){
+  if(id!=='video' && cameraStream){stopCamera();}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id!=='register'){document.getElementById('nav').style.display='flex';}
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  updateUI(); window.scrollTo(0,0);
+}
+
+let currentAudioRoom = '';
+let micEnabled = true, speakerEnabled = true, guestFollowed = false;
+let cameraStream = null, videoSound = true, videoIsMinimized = false;
+function joinAudioRoom(name){
+  currentAudioRoom=name;
+  document.getElementById('audioRoomTitle').textContent=name.toUpperCase();
+  micEnabled=true; speakerEnabled=true;
+  document.getElementById('micBtn').classList.add('on');
+  document.getElementById('speakerBtn').classList.add('on');
+  document.getElementById('micStatus').textContent='MIC ON';
+  showPage('audio-room');
+}
+function toggleMic(){
+  micEnabled=!micEnabled;
+  document.getElementById('micBtn').classList.toggle('on',micEnabled);
+  document.getElementById('micBtn').textContent=micEnabled?'🎙️':'🔇';
+  document.getElementById('micStatus').textContent=micEnabled?'MIC ON':'MIC MUTED';
+}
+function toggleSpeaker(){
+  speakerEnabled=!speakerEnabled;
+  document.getElementById('speakerBtn').classList.toggle('on',speakerEnabled);
+  document.getElementById('speakerBtn').textContent=speakerEnabled?'🔊':'🔈';
+}
+function leaveAudioRoom(){showPage('audio');}
+
+function toggleRoleFields(){
+  const role=document.getElementById('regRole').value;
+  document.getElementById('agencyRegFields').style.display=role==='agency'?'block':'none';
+  document.getElementById('adminRegFields').style.display=role==='admin'?'block':'none';
+}
+function manageHosts(){showPage('agency-hosts');}
+function agencyCreateRoom(){
+  const room=prompt('Enter your new audio room name:','Agency Lounge');
+  if(!room || !room.trim())return;
+  const list=document.querySelector('#page-audio .room-list');
+  const item=document.createElement('div');
+  item.className='room-item';
+  const safe=document.createElement('b'); safe.textContent=room.trim();
+  item.innerHTML='<div class="room-cover">⭐</div><div class="room-info"></div><button class="join-btn">Join</button>';
+  item.querySelector('.room-info').appendChild(safe);
+  const small=document.createElement('small'); small.textContent='🎙️ Agency room · 1 host';
+  item.querySelector('.room-info').appendChild(small);
+  item.querySelector('button').onclick=()=>joinAudioRoom(room.trim());
+  list.prepend(item);
+  alert('Your agency room has been created (DEMO).');
+}
+function adminMuteUser(){moderationMuted=!moderationMuted;alert(moderationMuted?'User muted (DEMO).':'User unmuted (DEMO).');}
+function adminRemoveUser(){closeGuestProfile();alert('Selected person removed from the room (DEMO).');}
+function adminCloseRoom(){closeGuestProfile();showPage('audio');alert('Room closed by Admin Official (DEMO).');}
+function adminViewReports(){alert('Reports panel: 2 demo reports — spam message; disruptive behaviour.');}
+function showGuestProfile(name,photo,level,role='normal'){
+  guestRole=role; guestFollowed=false;
+  document.getElementById('guestName').textContent=name;
+  document.getElementById('guestPhoto').textContent=photo;
+  document.getElementById('guestLevel').textContent=level;
+  document.getElementById('followBtn').textContent='＋ Follow';
+  const badge=document.getElementById('guestRoleBadge');
+  const agency=document.getElementById('guestAgencyDetails');
+  const admin=document.getElementById('adminActions');
+  if(role==='admin'){
+    badge.innerHTML='<span style="display:inline-block;background:#123d75;color:#8dc5ff;padding:6px 12px;border-radius:20px;font-weight:800">✓ BLUE VERIFIED · OFFICIAL ADMIN</span>';
+    agency.style.display='none';
+  }else if(role==='agency'){
+    badge.innerHTML='<span class="pill">⭐ AGENCY</span>';
+    agency.textContent='Agency host · Public agency profile';
+    agency.style.display='block';
+  }else{
+    badge.innerHTML='<span class="pill">NORMAL USER</span>';
+    agency.style.display='none';
+  }
+  admin.style.display=state.role==='admin'?'block':'none';
+  document.getElementById('guestModal').classList.add('show');
+}
+
+/* legacy profile handler replaced above */
+function showGuestProfile_legacy(name,photo,level){
+  guestFollowed=false;
+  document.getElementById('guestName').textContent=name;
+  document.getElementById('guestPhoto').textContent=photo;
+  document.getElementById('guestLevel').textContent=level;
+  document.getElementById('followBtn').textContent='＋ Follow';
+  document.getElementById('guestModal').classList.add('show');
+}
+function closeGuestProfile(){document.getElementById('guestModal').classList.remove('show');}
+function toggleFollow(){
+  guestFollowed=!guestFollowed;
+  document.getElementById('followBtn').textContent=guestFollowed?'✓ Following':'＋ Follow';
+}
+function openVideoLive(){
+  showPage('video');
+  document.getElementById('videoMain').style.display='block';
+  document.getElementById('videoMinimized').style.display='none';
+  videoIsMinimized=false;
+}
+async function startCamera(){
+  const video=document.getElementById('liveCamera');
+  const placeholder=document.getElementById('cameraPlaceholder');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert('Camera access is not available in this browser or context. You can still try the live demo.');
+    return;
+  }
+  try{
+    if(cameraStream) cameraStream.getTracks().forEach(t=>t.stop());
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      audio:true,
+      video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}
+    });
+    video.srcObject=cameraStream;
+    video.style.display='block';
+    placeholder.style.display='none';
+  }catch(err){
+    alert('Camera permission was denied or no camera is available. Please allow camera access and try again.');
+  }
+}
+function stopCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  const video=document.getElementById('liveCamera');
+  if(video){video.srcObject=null;video.style.display='none';}
+  const placeholder=document.getElementById('cameraPlaceholder');
+  if(placeholder)placeholder.style.display='block';
+}
+function minimizeVideo(){
+  videoIsMinimized=true;
+  document.getElementById('videoMain').style.display='none';
+  document.getElementById('videoMinimized').style.display='block';
+}
+function restoreVideo(){
+  videoIsMinimized=false;
+  document.getElementById('videoMain').style.display='block';
+  document.getElementById('videoMinimized').style.display='none';
+}
+function exitVideoLive(){stopCamera();showPage('home');}
+function sendDemoGift(){
+  const gifts=['🌹 Rose','💎 Diamond','🎁 Gift Box','❤️ Heart'];
+  const gift=gifts[Math.floor(Math.random()*gifts.length)];
+  addChatLine('🎁 You sent a '+gift+' (DEMO)');
+}
+function sendLiveChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  addChatLine('🙂 You: '+msg);
+  input.value='';
+}
+function addChatLine(message){
+  const log=document.getElementById('chatLog');
+  const line=document.createElement('div');
+  line.textContent=message;
+  log.appendChild(line);
+  log.scrollTop=log.scrollHeight;
+}
+function toggleVideoSound(){
+  videoSound=!videoSound;
+  document.getElementById('videoSoundBtn').textContent=videoSound?'🔊 Sound On':'🔇 Sound Off';
+  const video=document.getElementById('liveCamera');
+  if(video)video.muted=!videoSound;
+}
+
+function updateUI(){
+  ['bal','pBal','successBal'].forEach(i=>{let e=document.getElementById(i); if(e) e.textContent=fmt(state.bal)});
+  ['gold','pGold','exGold'].forEach(i=>{let e=document.getElementById(i); if(e) e.textContent=fmt(state.gold)});
+  ['dia','pDia','exDia'].forEach(i=>{let e=document.getElementById(i); if(e) e.textContent=fmt(state.dia)});
+  let n=document.getElementById('homeName'); if(n) n.textContent='Hi '+state.name+' 👋';
+  let hp=document.getElementById('homePhone'); if(hp) hp.textContent=state.phone||'';
+  let pn=document.getElementById('pName'); if(pn) pn.textContent=state.name;
+  let pp=document.getElementById('pPhone'); if(pp) pp.textContent=state.phone;
+  const isAgency=state.role==='agency', isAdmin=state.role==='admin';
+  document.getElementById('normalOwnerPanel').style.display=(!isAgency&&!isAdmin)?'block':'none';
+  document.getElementById('agencyOwnerPanel').style.display=isAgency?'block':'none';
+  document.getElementById('adminOwnerPanel').style.display=isAdmin?'block':'none';
+  document.getElementById('agencyOwnerName').textContent=state.agencyName||state.name+' Agency';
+  document.getElementById('agencyOwnerLogo').textContent=state.agencyLogo||'⭐';
+  document.getElementById('agencyHostCount').textContent='2';
+  document.getElementById('agencyEarnings').textContent='₦125,000';
+  document.getElementById('adminOwnerLevel').textContent=state.adminLevel;
+  calcEx();
+}
+function doRegister(){
+  let n=document.getElementById('regName').value.trim();
+  let ph=document.getElementById('regPhone').value.trim();
+  if(!n||!ph){alert('Please enter Name and Phone');return;}
+  state.name=n; state.phone=ph;
+  state.role=document.getElementById('regRole').value;
+  state.agencyName=document.getElementById('regAgencyName').value.trim()||n+' Agency';
+  state.agencyLogo=document.getElementById('regAgencyLogo').value.trim()||'⭐';
+  updateUI();
+  showPage('home'); alert('Welcome '+n+'! Your '+(state.role==='admin'?'Admin Official':state.role==='agency'?'Agency':'Normal User')+' demo account is ready.');
+}
+function calcEx(){
+  let amt=parseFloat(document.getElementById('exAmount').value)||0;
+  let from=document.getElementById('fromCoin').value;
+  let res=document.getElementById('exResult');
+  if(from==='gold'){res.textContent=(amt/100).toFixed(2)+' Diamond';}
+  else{res.textContent=fmt(amt*100)+' Gold Coins';}
+}
+function doExchange(){
+  let amt=parseFloat(document.getElementById('exAmount').value)||0;
+  let from=document.getElementById('fromCoin').value;
+  if(amt<=0){alert('Enter amount');return;}
+  if(from==='gold'){
+    if(amt>state.gold){alert('Not enough Gold');return;}
+    state.gold-=amt; state.dia+=amt/100;
+  }else{
+    if(amt>state.dia){alert('Not enough Diamond');return;}
+    state.dia-=amt; state.gold+=amt*100;
+  }
+  updateUI(); alert('Exchange Successful! ✅'); showPage('home');
+}
+function setAmt(v,el){
+  state.amt=v; document.getElementById('topAmt').value=v;
+  document.querySelectorAll('.amt').forEach(b=>b.style.borderColor='#333'); el.style.borderColor='#f5c518';
+  document.getElementById('coinPreview').textContent=fmt(Math.floor(v/10))+' Gold Coins';
+}
+function selectPay(name,el){
+  state.pay=name; document.getElementById('payName').textContent=name;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('active')); el.classList.add('active');
+}
+function goPay(){
+  let v=parseInt(document.getElementById('topAmt').value)||state.amt; state.amt=v;
+  document.getElementById('payAmt').textContent=fmt(v);
+  document.getElementById('payTotal').textContent='₦'+fmt(v);
+  document.getElementById('payCoins').textContent=fmt(Math.floor(v/10))+' Gold';
+  showPage('opay');
+}
+function confirmPay(){
+  let coins=Math.floor(state.amt/10);
+  state.gold+=coins; state.bal+=state.amt;
+  document.getElementById('successCoins').textContent='+'+fmt(coins)+' Gold';
+  updateUI(); showPage('success');
+}
+document.getElementById('topAmt').addEventListener('input',e=>{
+  let v=parseInt(e.target.value)||0;
+  document.getElementById('coinPreview').textContent=fmt(Math.floor(v/10))+' Gold Coins';
+});
+updateUI();
+</script>
+</body>
+</html>

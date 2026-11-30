@@ -1,0 +1,6 @@
+{
+  "name": "Soft Life",
+  "description": "Unified Soft Life app for User, Agency, and Live with wallet, audio/video streaming, OAuth, analytics, and push notifications.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
